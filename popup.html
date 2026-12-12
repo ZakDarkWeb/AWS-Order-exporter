@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Open Order Exporter</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="brand">
+          <img src="icons/icon32.png" alt="Open Order Exporter" class="brand-icon" />
+          <div>
+            <h1>Open Order Exporter</h1>
+            <p class="subtitle">Open-Source • Local • Anti-Rate-Limit</p>
+          </div>
+        </div>
+        <span id="store-badge" class="badge badge-muted">Checking...</span>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="export" role="tab">Export</button>
+        <button type="button" class="tab-btn" data-tab="history" role="tab">History</button>
+        <button type="button" class="tab-btn" data-tab="settings" role="tab">Budget &amp; Settings</button>
+      </nav>
+
+      <!-- TAB 1: EXPORT -->
+      <main id="tab-export" class="tab-panel">
+        <section class="stores-bar">
+          <span class="stores-label">Stores:</span>
+          <div class="store-links">
+            <button type="button" class="store-link" data-url="https://www.samsclub.com/account/orders">
+              <span class="dot dot-sams"></span>Sam's Club
+            </button>
+            <button type="button" class="store-link" data-url="https://www.walmart.com/orders">
+              <span class="dot dot-walmart"></span>Walmart
+            </button>
+            <button type="button" class="store-link" data-url="https://www.amazon.com/gp/css/order-history">
+              <span class="dot dot-amazon"></span>Amazon
+            </button>
+          </div>
+        </section>
+
+        <section class="card controls">
+          <div class="options-row">
+            <label class="checkbox-label" title="Fetches next pages with 1.4-2.6s human-like delay to avoid bot checks">
+              <input type="checkbox" id="auto-paginate" checked />
+              <span>Safe auto-paginate</span>
+            </label>
+            <label class="max-pages-label">
+              <span>Max pages:</span>
+              <input type="number" id="max-pages" min="1" max="50" value="5" />
+            </label>
+          </div>
+          <div class="options-row">
+            <label class="checkbox-label" title="Keep orders from previous stores so you can export Sam's Club, Walmart, and Amazon together">
+              <input type="checkbox" id="merge-orders" checked />
+              <span>Combine with saved orders</span>
+            </label>
+            <label class="checkbox-label" title="Opens every order page one by one in a background tab (1.2-2.4s apart) for units, unit price, tax, fees, delivery date and canceled items">
+              <input type="checkbox" id="fetch-details" checked />
+              <span>Read each order page (tax, unit price, dates)</span>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="extract-btn" class="btn btn-primary">Extract Orders</button>
+            <button type="button" id="stop-btn" class="btn btn-danger hidden">Stop</button>
+            <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
+          </div>
+          <div id="status-msg" class="status-msg" role="status"></div>
+        </section>
+
+        <section id="results-section" class="results hidden">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-val" id="stat-orders">0</span>
+              <span class="stat-lbl">Orders</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-val" id="stat-items">0</span>
+              <span class="stat-lbl">Total Units</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-val" id="stat-total">$0.00</span>
+              <span class="stat-lbl">Total Spend</span>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <input
+              type="search"
+              id="filter-input"
+              class="filter-input"
+              placeholder="Search order ID, item, date..."
+            />
+            <select id="store-filter" class="store-filter" aria-label="Filter by store">
+              <option value="all">All Stores</option>
+              <option value="Sam's Club">Sam's Club</option>
+              <option value="Walmart">Walmart</option>
+              <option value="Amazon">Amazon</option>
+            </select>
+          </div>
+
+          <div id="preview-list" class="preview-list"></div>
+
+          <div class="export-row">
+            <button type="button" id="export-xlsx" class="btn btn-excel">Excel (.xlsx)</button>
+            <button type="button" id="export-csv" class="btn btn-csv">CSV (.csv)</button>
+            <button type="button" id="export-json" class="btn btn-json">JSON (.json)</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- TAB 2: HISTORY -->
+      <main id="tab-history" class="tab-panel hidden">
+        <div class="card">
+          <div class="panel-header">
+            <h2>Recent Exports</h2>
+            <button type="button" id="clear-history-btn" class="btn btn-ghost btn-sm">Clear</button>
+          </div>
+          <div id="history-list" class="history-list">
+            <p class="empty-note">No exports yet.</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- TAB 3: BUDGET & SETTINGS -->
+      <main id="tab-settings" class="tab-panel hidden">
+        <div class="card settings-card">
+          <h2>Account &amp; Budget</h2>
+          <label class="field">
+            <span>Account Label (tagged in exports)</span>
+            <input type="text" id="account-label" maxlength="40" placeholder="e.g. Personal or Business" />
+          </label>
+          <label class="field">
+            <span>Monthly Budget ($)</span>
+            <input type="number" id="monthly-budget" min="0" step="10" placeholder="e.g. 500" />
+          </label>
+          <button type="button" id="save-settings-btn" class="btn btn-primary">Save Settings</button>
+          <div id="settings-status" class="status-msg"></div>
+        </div>
+
+        <div class="card budget-card">
+          <div class="panel-header">
+            <h2>Budget Tracker</h2>
+            <span id="budget-pct" class="budget-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="budget-bar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="budget-meta">
+            <span>Spent: <strong id="budget-spent">$0.00</strong></span>
+            <span>Limit: <strong id="budget-limit">$0.00</strong></span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="exporters.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
