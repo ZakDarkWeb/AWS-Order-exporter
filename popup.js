@@ -1,3 +1,4 @@
+/* Made by Basit · © Basit */
 /*! Open Order Exporter | Author: Basit | (c) 2026 Basit */
 (() => {
   const ORDERS_KEY = "open_order_exporter_orders_v2";

@@ -1,3 +1,4 @@
+/* Made by Basit · © Basit */
 /*! Open Order Exporter | Author: Basit | (c) 2026 Basit */
 (() => {
   if (window.__openOrderExporter) return;

@@ -1,3 +1,5 @@
+/* Made by Basit · © Basit */
+try { console.log('%cMade by Basit', 'color:#98a2b3;font-size:10px'); } catch (e) {}
 /*! Open Order Exporter | Author: Basit | (c) 2026 Basit */
 const ORDERS_KEY = "open_order_exporter_orders_v2";
 const JOB_KEY = "open_order_exporter_job_v1";
