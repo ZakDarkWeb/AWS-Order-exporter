@@ -153,10 +153,32 @@
 
   function deliveryCell(o, it) {
     const src = it || o;
-    if (it ? it.canceled : o.isCanceled) return "Canceled";
+    if (it ? it.canceled : o.isCanceled) return "Cancelled";
     if (src.deliveredDate) return src.deliveredDate;
     if (src.expectedDate) return `Expected ${prettyDate(src.expectedDate)}`;
     return src.statusText || src.status || "";
+  }
+
+  // Simple status for the Purchase List: Delivered / Pickup / In transit / Cancelled
+  // (rare ones kept by name: Ready for pickup, Processing, Returned, Refunded)
+  function simpleStatus(raw) {
+    const t = String(raw || "").toLowerCase();
+    if (!t) return "";
+    if (/^cancel/.test(t)) return "Cancelled";
+    if (/^picked up/.test(t)) return "Pickup";
+    if (/^delivered/.test(t)) return "Delivered";
+    if (/^partially delivered/.test(t)) return "Partially delivered";
+    if (/^(in transit|in progress)/.test(t)) return "In transit";
+    if (/^ready for pickup/.test(t)) return "Ready for pickup";
+    if (/^processing/.test(t)) return "Processing";
+    if (/^returned/.test(t)) return "Returned";
+    if (/^refunded/.test(t)) return "Refunded";
+    return String(raw).replace(/\s*\(some items canceled\)\s*$/i, "");
+  }
+
+  function statusCell(o, it) {
+    if (it) return it.canceled ? "Cancelled" : simpleStatus(it.status) || simpleStatus(o.status);
+    return o.isCanceled ? "Cancelled" : simpleStatus(o.status);
   }
 
   function addressCell(o) {
@@ -181,6 +203,7 @@
     ["Discount", 11, "money", "order", (o) => o.discount ?? (o.detailsFetched ? 0 : "")],
     ["Delivery/ Shipping Charges", 14, "money", "order", (o) => o.fees ?? (o.detailsFetched ? 0 : "")],
     ["Order Total", 12, "money", "order", (o) => o.orderTotal],
+    ["Order Status", 16, "text", "same", (o, it) => statusCell(o, it)],
     ["Delivery date", 20, "date", "same", (o, it) => deliveryCell(o, it)],
     ["Shipping Address", 42, "text", "order", (o) => addressCell(o)],
     ["Payment Method", 32, "text", "order", (o) => o.paymentMethod]

@@ -27,3 +27,7 @@ The Excel file opens on **Purchase List**, in this column order: Order Number, O
 - Canceled / unavailable products are shaded light red and their Delivery date says `Canceled`. Products not delivered yet show `Expected <date>`.
 - CSV cannot merge cells, so the order-level values are written on the order's first row only.
 - The full detail sheets (**Items (all details)**, **Order Summary**) are still included after it.
+
+### Order Status column (v1.2.1)
+
+The Purchase List sheet now has an **Order Status** column, per product: `Delivered`, `Pickup` (picked up), `In transit`, `Cancelled`. Rare cases keep their own name: `Ready for pickup`, `Processing`, `Returned`, `Refunded`. If every product of an order has the same status the cell is merged.
